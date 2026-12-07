@@ -4,14 +4,31 @@ services:
     image: open-servicedesk:latest
     container_name: open-servicedesk
     restart: unless-stopped
-    ports:
-      - "8080:8080"
     volumes:
       - chamados-dados:/data
     environment:
-      # Endereço usado nos links dos e-mails. Troque pelo IP ou nome do servidor.
-      BASE_URL: "http://localhost:8080"
+      BASE_URL: "https://suporte.mavi.tec.br"
+      PROXY_FIX: "1"
+      SESSION_COOKIE_SECURE: "1"
       TZ: "America/Sao_Paulo"
+    labels:
+      - "com.saltda.managed=true"
+      - "com.saltda.tenant=mavitec"
+      - "com.saltda.tier=tenant"
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.open-servicedesk.rule=Host(`suporte.mavi.tec.br`)"
+      - "traefik.http.routers.open-servicedesk.entrypoints=websecure"
+      - "traefik.http.routers.open-servicedesk.tls=true"
+      - "traefik.http.routers.open-servicedesk.tls.certresolver=letsencrypt"
+      - "traefik.http.services.open-servicedesk.loadbalancer.server.port=8080"
+    networks:
+      - default
+      - proxy
 
 volumes:
   chamados-dados:
+
+networks:
+  proxy:
+    external: true
